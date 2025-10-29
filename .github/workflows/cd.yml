@@ -1,0 +1,32 @@
+name: CD (Build and Push Docker Images)
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login to Docker Hub
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: echo $DOCKERHUB_TOKEN | docker login -u $DOCKERHUB_USERNAME --password-stdin
+
+      # Backend Image
+      - name: Build backend Docker image
+        run: docker build -t $DOCKERHUB_USERNAME/atividade04-backend:latest ./backend
+
+      # Frontend Image
+      - name: Build frontend Docker image
+        run: docker build -t $DOCKERHUB_USERNAME/atividade04-frontend:latest ./frontend
+
+      # Push both images
+      - name: Push Docker images
+        run: |
+          docker push $DOCKERHUB_USERNAME/atividade04-backend:latest
+          docker push $DOCKERHUB_USERNAME/atividade04-frontend:latest
